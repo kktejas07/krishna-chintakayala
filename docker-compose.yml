@@ -7,6 +7,9 @@ services:
       - "3000:3000"
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-portfolio}:${POSTGRES_PASSWORD:-change-me-locally}@db:5432/${POSTGRES_DB:-portfolio}
+      # Optional: Chitti's AI model (paid per use)
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CHITTI_DAILY_CAP: ${CHITTI_DAILY_CAP:-300}
       # Optional email notifications (leave unset to store messages only):
       CONTACT_TO_EMAIL: ${CONTACT_TO_EMAIL:-}
       SMTP_HOST: ${SMTP_HOST:-}
