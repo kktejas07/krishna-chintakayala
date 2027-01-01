@@ -155,3 +155,54 @@ body { background: radial-gradient(90% 60% at 10% 0%, #ffd9c2 0%, transparent 60
 .builds .lead-poster { --ink: #fff; }
 .builds .lead-poster h1 { color: #fff; }
 .builds .pic .art { color: #fff; }
+
+/* archive: nav, search, filters, rows, stats, footer */
+.builds .site-nav { align-items: center; flex-wrap: wrap; }
+.builds .brand { font-weight: 800; font-stretch: 112%; text-transform: uppercase; text-decoration: none; font-size: 17px; }
+.builds .brand span { display: block; font-weight: 600; font-stretch: 100%; text-transform: none; font-size: 12px; }
+.builds .links { display: flex; gap: 16px; flex-wrap: wrap; }
+.builds .home-hero { min-height: 0; padding-bottom: 28px; }
+.builds .home-hero h1 { font-size: clamp(44px, 12vw, 104px); margin-top: 40px; }
+.builds .home-hero .btn { background: #fff; color: #111; }
+.builds .home-hero .btn.line { background: none; color: #fff; border-color: #fff; }
+.builds .intro-head { padding: 26px 4px; }
+.builds .intro-head h1 { font-size: clamp(40px, 10vw, 84px); }
+.builds .browse { padding: 26px 4px 0; display: grid; gap: 14px; }
+.builds .ask { display: grid; gap: 6px; font-weight: 700; }
+.builds .ask input { font: inherit; padding: 14px 16px; border: 2px solid #111; background: #fff; color: #111; width: 100%; border-radius: 0; }
+.builds .browse .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.builds .browse button { font: inherit; font-size: 14px; font-weight: 600; padding: 7px 12px; border: 2px solid #111; background: #fff; color: #111; cursor: pointer; border-radius: 0; }
+.builds .browse button[aria-pressed="true"] { background: #111; color: #fff; }
+.builds .browse button.plain { border-color: transparent; background: none; text-decoration: underline; }
+.builds .browse button small { font-weight: 500; opacity: .7; }
+.builds .browse .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.builds .browse .tools p { margin-right: auto; font-weight: 600; }
+.builds .browse select { font: inherit; font-size: 14px; padding: 8px 10px; border: 2px solid #111; background: #fff; color: #111; border-radius: 0; max-width: 46vw; }
+.builds .rows-list li { border-top: 2px solid #111; --grad: linear-gradient(140deg, var(--c), var(--c2)); }
+.builds .rows-list li:last-child { border-bottom: 2px solid #111; }
+.builds .rows-list a { display: grid; grid-template-columns: 84px 1fr; gap: 6px 14px; padding: 14px 0; text-decoration: none; align-items: center; }
+.builds .rows-list .dayno { grid-column: 1 / -1; font-size: 13px; font-weight: 700; color: var(--c); }
+.builds .rows-list .thumb { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--grad); }
+.builds .rows-list .thumb .art { width: 56%; color: #fff; margin: 0; }
+.builds .rows-list .what { font-size: 15px; line-height: 1.4; color: #2b2b2b; }
+.builds .rows-list strong { display: block; font-size: 20px; font-weight: 800; color: #111; }
+.builds .rows-list em { display: block; font-style: normal; font-size: 13px; color: #555; }
+.builds .rows-list .has { grid-column: 2; font-size: 13px; font-weight: 600; }
+.builds .rows-list a:hover strong { color: var(--c); }
+.builds .none { padding: 20px 0; font-weight: 600; }
+.builds .bars li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 8px 0; font-size: 15px; font-weight: 600; }
+.builds .bars i { grid-column: 1 / -1; height: 6px; background: linear-gradient(90deg, #e0301e, #5a12b8); min-width: 6px; }
+.builds .foot { margin-top: 48px; padding: 24px 4px 0; border-top: 2px solid #111; display: grid; gap: 28px; }
+.builds .foot h2 { font-size: clamp(26px, 6vw, 38px); }
+.builds .foot .tags { margin-top: 12px; }
+.builds .foot .cols { display: grid; gap: 16px; font-size: 15px; }
+.builds .foot .cols ul { display: grid; gap: 6px; }
+.builds a.card { text-decoration: none; display: block; }
+.builds .sheet.wide > h3 { margin-top: 8px; }
+@media (min-width: 820px) {
+  .builds .rows-list a { grid-template-columns: 90px 130px 1fr auto; }
+  .builds .rows-list .dayno, .builds .rows-list .has { grid-column: auto; }
+  .builds .foot .cols { grid-template-columns: 2fr 1fr 1fr; }
+}
+.builds .foot .tags li { background: none; color: #111; border-radius: 0; }
+.builds .brand, .builds .brand span { color: #111; }

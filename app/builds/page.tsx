@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { BUILDS } from "@/lib/builds";
-import { Art } from "./art";
+import { BUILDS, tally, tools } from "@/lib/builds";
+import { Browse } from "./browse";
+import { Footer, Nav } from "./chrome";
 import "./builds.css";
 
-const title = "Builds by Krishna Chintakayala";
+const title = "Daily Build by Krishna Chintakayala";
 const description = "Architecture and engineering skills behind Krishna Chintakayala's builds.";
 
 export const metadata: Metadata = {
@@ -17,25 +17,22 @@ export const metadata: Metadata = {
 export default function Builds() {
   return (
     <main className="builds">
-      <nav className="top"><a href="/">Krishna Chintakayala</a><span>{BUILDS.length} builds</span></nav>
-      <div className="wall">
-        <section className="poster big lead-poster">
-          <header><span>Engineering profile</span><span>2027</span></header>
-          <span className="star" aria-hidden="true">*</span>
-          <h1 className="caps" style={{ marginTop: "auto" }}>Builds</h1>
-          <p className="what">What is inside each one: the architecture, how it works step by step, and the skills it took.</p>
-        </section>
-        {BUILDS.map((b) => (
-          <Link className="poster" key={b.slug} href={`/builds/${b.slug}`} style={{ "--c": b.color, "--c2": b.color2 } as React.CSSProperties}>
-            <header><span>Build</span><span>{b.skills.length} skills</span></header>
-            <span className="no caps">{String(b.number).padStart(2, "0")}</span>
-            <span className="pic"><Art slug={b.slug} /></span>
-            <span className="name caps">{b.name}</span>
-            <span className="what">{b.title}</span>
-            <ul className="tags">{b.skills.slice(0, 3).map((k) => <li key={k[0]}>{k[0]}</li>)}</ul>
-          </Link>
-        ))}
+      <Nav />
+      <section className="poster lead-poster home-hero">
+        <header><span>Build archive</span><span>{BUILDS.length} builds</span></header>
+        <span className="star" aria-hidden="true">*</span>
+        <h1 className="caps">One build every day.</h1>
+        <p className="what">Apps, agents and platforms built by Krishna Chintakayala, with the engineering shown: architecture, flows, stack and code.</p>
+        <p className="actions"><a className="btn" href="#archive">Browse builds</a><a className="btn line" href="/builds/rss.xml">Follow by RSS</a></p>
+      </section>
+      <div id="archive">
+        <Browse
+          rows={BUILDS.map((b) => ({ slug: b.slug, number: b.number, name: b.name, title: b.title, color: b.color, color2: b.color2, topics: b.topics, tools: tools(b), skills: b.skills.map((k) => k[0]), repo: b.repo, text: [b.name, b.title, b.intro, ...b.topics, ...tools(b), ...b.skills.map((k) => k[0])].join(" ").toLowerCase() }))}
+          topics={tally((b) => b.topics)}
+          stacks={tally(tools).map(([t]) => t).sort((x, y) => x.localeCompare(y))}
+        />
       </div>
+      <Footer />
     </main>
   );
 }
