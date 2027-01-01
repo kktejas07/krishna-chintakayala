@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { CHITTI_FACTS } from "@/lib/chitti-facts";
+import { CHITTI_RULES } from "@/lib/chitti-rules";
 
 export const runtime = "nodejs";
 
@@ -51,7 +52,7 @@ export async function POST(request: NextRequest) {
   try {
     type Block = { type: string; text?: string; name?: string; input?: unknown; citations?: { url?: string; title?: string }[] };
     const history: { role: string; content: unknown }[] = messages.map((m) => ({ role: m.role, content: m.content }));
-    const system = `${CHITTI_FACTS}\n\nToday is ${new Date().toISOString().slice(0, 10)}. Your reply may be read aloud. Always include an answer in words, even when you also use a tool.`;
+    const system = `${CHITTI_FACTS}\n\n${CHITTI_RULES}\n\nToday is ${new Date().toISOString().slice(0, 10)}. Your reply may be read aloud. Always include an answer in words, even when you also use a tool.`;
     let search = SEARCH;
     let blocks: Block[] = [];
     // A long web search can pause the turn; resume it, at most twice.
@@ -70,6 +71,8 @@ export async function POST(request: NextRequest) {
         signal: AbortSignal.timeout(45_000),
       });
       if (res.status === 400 && search) { console.warn("Chitti: search refused:", await res.text()); search = false; continue; }
+      // The plan's usage window is used up. It refills by itself.
+      if (res.status === 429) return NextResponse.json({ error: "I have answered a lot just now and need a break. Please try again a little later." }, { status: 429 });
       if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
       const data: { content: Block[]; stop_reason: string } = await res.json();
       blocks = blocks.concat(data.content);
