@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { CHITTI_FACTS } from "@/lib/chitti-facts";
+import { CHITTI_RULES } from "@/lib/chitti-rules";
 
 export const runtime = "nodejs";
 
-// Chitti's brain. Without ANTHROPIC_API_KEY this returns 503 and the page uses its set answers.
+// Chitti's brain. BROCODE_API_KEY sends requests through BroCode (brocode.live), otherwise
+// ANTHROPIC_API_KEY goes to Anthropic. Each key only ever goes to its own service.
+// Without either, this returns 503 and the page uses its set answers.
 const SEARCH = process.env.CHITTI_SEARCH !== "off"; // web search is billed per search
 const MODEL = process.env.CHITTI_MODEL || "claude-haiku-5-5";
 const DAILY_CAP = Number(process.env.CHITTI_DAILY_CAP || 300); // protects the bill
@@ -30,7 +33,9 @@ const TOOLS = [
 ];
 
 export async function POST(request: NextRequest) {
-  const key = process.env.ANTHROPIC_API_KEY;
+  const brocode = process.env.BROCODE_API_KEY;
+  const key = brocode || process.env.ANTHROPIC_API_KEY;
+  const api = brocode ? "https://api.brocode.live" : "https://api.anthropic.com";
   if (!key) return NextResponse.json({ error: "Not configured." }, { status: 503 });
 
   let body: { messages?: unknown };
@@ -47,12 +52,12 @@ export async function POST(request: NextRequest) {
   try {
     type Block = { type: string; text?: string; name?: string; input?: unknown; citations?: { url?: string; title?: string }[] };
     const history: { role: string; content: unknown }[] = messages.map((m) => ({ role: m.role, content: m.content }));
-    const system = `${CHITTI_FACTS}\n\nToday is ${new Date().toISOString().slice(0, 10)}. Your reply may be read aloud. Always include an answer in words, even when you also use a tool.`;
+    const system = `${CHITTI_FACTS}\n\n${CHITTI_RULES}\n\nToday is ${new Date().toISOString().slice(0, 10)}. Your reply may be read aloud. Always include an answer in words, even when you also use a tool.`;
     let search = SEARCH;
     let blocks: Block[] = [];
     // A long web search can pause the turn; resume it, at most twice.
     for (let turn = 0; turn < 3; turn++) {
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
+      const res = await fetch(`${api}/v1/messages`, {
         method: "POST",
         headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
         body: JSON.stringify({
@@ -66,6 +71,8 @@ export async function POST(request: NextRequest) {
         signal: AbortSignal.timeout(45_000),
       });
       if (res.status === 400 && search) { console.warn("Chitti: search refused:", await res.text()); search = false; continue; }
+      // The plan's usage window is used up. It refills by itself.
+      if (res.status === 429) return NextResponse.json({ error: "I have answered a lot just now and need a break. Please try again a little later." }, { status: 429 });
       if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
       const data: { content: Block[]; stop_reason: string } = await res.json();
       blocks = blocks.concat(data.content);
