@@ -13,6 +13,9 @@ export type Build = {
   built: [string, string][];
   stack: [string, string][];
   skills: [string, string, string][]; // name, what it is, how it is used here
+  date: string; // day it was published, YYYY-MM-DD
+  topics: string[];
+  repo?: string; // public code, when there is some
   code: { title: string; file: string; text: string }; // a short simplified sample, written for the page
   link?: { label: string; url: string };
 };
@@ -48,6 +51,7 @@ export const BUILDS: Build[] = [
       ["Speech interfaces", "Turning voice into text and text into voice.", "Visitors can talk to the page and hear it answer."],
       ["API design", "Deciding what a server accepts and returns.", "One route returns text, sources and actions together."],
     ],
+    date: "2027-01-01", topics: ["AI agents", "Consumer apps"], repo: "https://github.com/kktejas07/krishna-chintakayala",
     code: { title: "A page action as a tool", file: "route.ts", text: "const TOOLS = [{\n  name: \"show_section\",\n  description: \"Scroll the page to a section.\",\n  input_schema: {\n    type: \"object\",\n    properties: { section: { type: \"string\" } },\n    required: [\"section\"],\n  },\n}];\n\n// Nothing usable came back with search on,\n// so ask once more without it.\nif (!answered() && search) {\n  search = false;\n  continue;\n}" },
     link: { label: "Talk to Chitti", url: "/" },
   },
@@ -85,6 +89,7 @@ export const BUILDS: Build[] = [
       ["Webhooks", "One system telling another that something happened.", "Incoming events are verified and outgoing ones signed."],
       ["Rate limiting", "Capping how often something may be tried.", "A sliding window protects sign-in codes and PINs."],
     ],
+    date: "2027-01-01", topics: ["Payments", "Consumer apps"], repo: "https://github.com/kktejas07/taptap",
     code: { title: "States only move forward", file: "states.py", text: "TRANSITIONS = {\n    CREATED: {REQUIRES_ACTION, AUTHORIZED,\n              CAPTURED, DECLINED, CANCELLED},\n    REQUIRES_ACTION: {AUTHORIZED, CAPTURED,\n                      DECLINED, CANCELLED},\n    AUTHORIZED: {CAPTURED, DECLINED, CANCELLED},\n    CAPTURED: {PARTIALLY_REFUNDED, REFUNDED},\n    DECLINED: set(),\n    CANCELLED: set(),\n    REFUNDED: set(),\n}\n\ndef can_transition(current: str, new: str) -> bool:\n    return new in TRANSITIONS.get(current, set())" },
   },
   {
@@ -122,6 +127,7 @@ export const BUILDS: Build[] = [
       ["Real-time updates", "Pushing data to the screen as it changes.", "Admin dashboards receive events over WebSockets."],
       ["Cross-platform UI", "One codebase for browser and phone.", "Expo builds both from the same screens."],
     ],
+    date: "2027-01-01", topics: ["Consumer apps", "Data and search"],
     code: { title: "One worker leads the schedulers", file: "leader.py", text: "async def try_lead(db, me: str, ttl: int = 30) -> bool:\n    now = utcnow()\n    try:\n        lease = await db.leases.find_one_and_update(\n            {\"_id\": \"scheduler\",\n             \"$or\": [{\"holder\": me},\n                     {\"expires\": {\"$lt\": now}}]},\n            {\"$set\": {\"holder\": me,\n                      \"expires\": now + seconds(ttl)}},\n            upsert=True, return_document=True,\n        )\n    except DuplicateKeyError:\n        return False  # another worker holds it\n    return lease[\"holder\"] == me" },
     link: site("studentalumni.ai"),
   },
@@ -156,6 +162,7 @@ export const BUILDS: Build[] = [
       ["Rank fusion and reranking", "Combining several result lists, then re-scoring the top ones.", "Thirty candidates per collection become five."],
       ["Knowledge graphs", "Storing facts as things and the links between them.", "Visa rules are walked to plan multi-country trips."],
     ],
+    date: "2027-01-01", topics: ["AI agents", "Data and search"],
     code: { title: "Grade, then answer or retry", file: "rag_loop.py", text: "MAX_RETRIES = 3\n\ndef route_after_grade(state) -> str:\n    if state[\"retrieval_quality\"] == \"good\":\n        return \"generate\"\n    if state[\"retry_count\"] >= MAX_RETRIES:\n        return \"generate\"\n    return \"reformulate\"\n\ngraph.add_edge(\"retrieve\", \"grade\")\ngraph.add_conditional_edges(\"grade\", route_after_grade)\ngraph.add_edge(\"reformulate\", \"retrieve\")\ngraph.add_edge(\"generate\", END)" },
     link: site("wehive.co.in"),
   },
@@ -189,6 +196,7 @@ export const BUILDS: Build[] = [
       ["Multi-tenancy", "Many organisations on one system, each seeing only its own data.", "Every search carries a tenant filter."],
       ["Network isolation", "Deciding which containers may talk to which.", "The runner is reachable only from the application."],
     ],
+    date: "2027-01-01", topics: ["Developer tools", "Security"],
     code: { title: "Access rules inside the query", file: "acl.ts", text: "// A filter no document can satisfy.\nconst MATCH_NOTHING = { tenant_key: { $in: [] } };\n\nexport function aclFilter(caller?: Caller) {\n  if (!caller?.userId) return MATCH_NOTHING;\n  if (caller.role === \"superadmin\") return {};\n  if (!caller.tenantId) return MATCH_NOTHING;\n  return {\n    $or: [\n      { tenant_key: caller.tenantId },\n      { tenant_key: PLATFORM, visibility: \"public\" },\n    ],\n  };\n}" },
     link: site("codespectra.ai"),
   },
@@ -222,6 +230,7 @@ export const BUILDS: Build[] = [
       ["Observability", "Being able to see what the system did.", "Each run is stored with its cost and duration."],
       ["Human in the loop", "A person approves before it counts.", "Applications move from queued to approved."],
     ],
+    date: "2027-01-01", topics: ["AI agents"],
     code: { title: "A bounded agent loop", file: "agent_runtime.py", text: "for step in range(self.max_iterations):\n    output = await self.call_model(prompt)\n    calls = self.extract_tool_calls(output)\n\n    if calls:\n        results = await self.run_tools(calls)\n        prompt = refine(output, results)\n    else:\n        prompt = critique(output)\n\n    self.steps.append(trace(step, output))\n    if \"FINAL_OUTPUT:\" in output:\n        break" },
   },
   {
@@ -266,7 +275,18 @@ export const BUILDS: Build[] = [
       ["Hybrid search", "Meaning and keywords together.", "Used over versioned company documents."],
       ["Background processing", "Doing slow work outside the request.", "Queued jobs with retries and failure records."],
     ],
+    date: "2027-01-01", topics: ["AI agents", "Business software"],
     code: { title: "Claim a job once, retry with backoff", file: "job_queue.py", text: "job = await db.jobs.find_one_and_update(\n    {\"status\": \"queued\", \"run_after\": {\"$lte\": now()}},\n    {\"$set\": {\"status\": \"running\"},\n     \"$inc\": {\"attempts\": 1}},\n    sort=[(\"run_after\", 1)],\n)\n\ntry:\n    await handlers[job[\"type\"]](job[\"payload\"])\n    await mark(job, \"done\")\nexcept Exception:\n    delay = min(300, 2 ** job[\"attempts\"] * 5)\n    await requeue(job, after=seconds(delay))" },
     link: site("hyra.org.in"),
   },
 ];
+
+export const day = (b: Build) => String(b.number).padStart(2, "0");
+export const tools = (b: Build) => b.stack.flatMap(([, items]) => items.split(", "));
+export const fmtDate = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+/** Counts how many builds carry each value, most common first. */
+export function tally(pick: (b: Build) => string[]) {
+  const m = new Map<string, number>();
+  for (const b of BUILDS) for (const v of new Set(pick(b))) m.set(v, (m.get(v) ?? 0) + 1);
+  return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BUILDS } from "@/lib/builds";
+import { BUILDS, fmtDate, tools } from "@/lib/builds";
+import { Footer, Nav } from "../chrome";
 import { Art, Icon } from "../art";
 import "../builds.css";
 
@@ -28,7 +29,11 @@ export default async function BuildPage({ params }: Props) {
   const b = BUILDS.find((x) => x.slug === slug);
   if (!b) notFound();
   const i = BUILDS.indexOf(b);
-  const next = BUILDS[(i + 1) % BUILDS.length];
+  const prev = BUILDS[i + 1]; // the list is newest first
+  const newer = BUILDS[i - 1];
+  const url = `https://krishnachintakayala.com/builds/${b.slug}`;
+  const shared = (x: typeof b) => x.topics.filter((t) => b.topics.includes(t)).length + tools(x).filter((t) => tools(b).includes(t)).length;
+  const related = BUILDS.filter((x) => x !== b).sort((x, y) => shared(y) - shared(x)).slice(0, 2);
   const no = String(b.number).padStart(2, "0");
   const toc = ["Architecture", ...b.flows.map((f) => f.title), "Engineering decisions", "Sample code", "Tech stack", "Skills behind it"];
   const Head = ({ t }: { t: string }) => <header><span>{b.name}</span><span>{t}</span></header>;
@@ -37,10 +42,10 @@ export default async function BuildPage({ params }: Props) {
   const id = () => `s${++n}`;
   return (
     <main className="builds" style={{ "--c": b.color, "--c2": b.color2 } as React.CSSProperties}>
-      <nav className="top"><Link href="/builds">All builds</Link><a href="/">Krishna Chintakayala</a></nav>
+      <Nav />
       <div className="pages">
         <section className="sheet cover">
-          <Head t="Engineering profile" />
+          <Head t={`Build ${no} · ${fmtDate(b.date)}`} />
           <span className="star" aria-hidden="true">*</span>
           <h1 className="caps" style={{ "--len": b.name.length } as React.CSSProperties}>{b.name}</h1>
           <p className="lead">{b.title}.</p>
@@ -125,12 +130,37 @@ export default async function BuildPage({ params }: Props) {
             ))}
           </div>
           <div className="actions">
-            <Link className="btn" href={`/builds/${next.slug}`}>Next build: {next.name}</Link>
+            {b.repo && <a className="btn" href={b.repo}>View code</a>}
             {b.link && <a className="btn line" href={b.link.url}>{b.link.label}</a>}
+            <a className="btn line" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}>Share on LinkedIn</a>
+            <a className="btn line" href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`Build ${no}: ${b.name}`)}&url=${encodeURIComponent(url)}`}>Share on X</a>
           </div>
           <Foot />
         </section>
+        <section className="sheet wide">
+          <Head t="Project details" />
+          <dl className="stack">
+            <div><dt>Author</dt><dd>Krishna Chintakayala</dd></div>
+            <div><dt>Published</dt><dd>{fmtDate(b.date)}</dd></div>
+            <div><dt>Topics</dt><dd>{b.topics.map((x) => <span key={x}>{x}</span>)}</dd></div>
+            <div><dt>Tools</dt><dd>{tools(b).map((x) => <span key={x}>{x}</span>)}</dd></div>
+          </dl>
+          <h3>What to explore next</h3>
+          <div className="cards two">
+            {related.map((r) => (
+              <Link className="card" key={r.slug} href={`/builds/${r.slug}`} style={{ "--c": r.color, "--c2": r.color2 } as React.CSSProperties}>
+                <h3>Build {String(r.number).padStart(2, "0")}: {r.name}</h3>
+                <p>{r.title}.</p>
+              </Link>
+            ))}
+          </div>
+          <div className="actions">
+            {prev && <Link className="btn line" href={`/builds/${prev.slug}`}>Previous: {prev.name}</Link>}
+            {newer && <Link className="btn line" href={`/builds/${newer.slug}`}>Next: {newer.name}</Link>}
+          </div>
+        </section>
       </div>
+      <Footer />
     </main>
   );
 }
