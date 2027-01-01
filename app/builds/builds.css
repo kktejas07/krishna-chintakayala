@@ -4,7 +4,7 @@ body { background: #fff6f0; color: #0b0d18; font: 400 18px/1.6 "Archivo V", Aria
 .builds a { color: #2034dc; }
 .builds h1 { font-size: clamp(34px, 8vw, 56px); line-height: 1.05; font-weight: 650; letter-spacing: -0.03em; margin: 40px 0 12px; }
 .builds h2 { font-size: 20px; margin: 32px 0 4px; }
-.builds .lede { margin: 0 0 32px; }
+.builds .lede { margin: 0 0 32px; color: #3d4052; }
 .builds ol { list-style: none; margin: 0; padding: 0; }
 .builds li { border-top: 1px solid #0b0d1826; }
 .builds li a { display: block; padding: 20px 0; color: inherit; text-decoration: none; }
