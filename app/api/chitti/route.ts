@@ -55,8 +55,11 @@ export async function POST(request: NextRequest) {
     const system = `${CHITTI_FACTS}\n\n${CHITTI_RULES}\n\nToday is ${new Date().toISOString().slice(0, 10)}. Your reply may be read aloud. Always include an answer in words, even when you also use a tool.`;
     let search = SEARCH;
     let blocks: Block[] = [];
+    let note = "";
+    const asked = history.length;
+    const answered = () => blocks.some((b) => (b.type === "text" && b.text?.trim()) || (b.type === "tool_use" && TOOLS.some((t) => t.name === b.name)));
     // A long web search can pause the turn; resume it, at most twice.
-    for (let turn = 0; turn < 3; turn++) {
+    for (let turn = 0; turn < 4; turn++) {
       const res = await fetch(`${api}/v1/messages`, {
         method: "POST",
         headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
@@ -64,7 +67,7 @@ export async function POST(request: NextRequest) {
           model: MODEL,
           max_tokens: 4000,
           output_config: { effort: "low" },
-          system,
+          system: system + note,
           tools: search ? [...TOOLS, { type: "web_search_20250305", name: "web_search", max_uses: 2 }] : TOOLS,
           messages: history,
         }),
@@ -76,15 +79,21 @@ export async function POST(request: NextRequest) {
       if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
       const data: { content: Block[]; stop_reason: string } = await res.json();
       blocks = blocks.concat(data.content);
-      if (data.stop_reason !== "pause_turn") break;
-      history.push({ role: "assistant", content: data.content });
+      if (data.stop_reason === "pause_turn") { history.push({ role: "assistant", content: data.content }); continue; }
+      if (answered() || !search) break;
+      // Nothing usable came back with search on, so ask again without it.
+      console.warn("Chitti: empty answer with search:", data.stop_reason, blocks.map((b) => b.name || b.type).join(","));
+      search = false;
+      blocks = [];
+      history.length = asked;
+      note = "\n\nWeb search is not working right now. If the question needs current information, say you cannot look it up at the moment.";
     }
     // Cited answers arrive split into several text blocks, so join them without adding spaces.
     const text = blocks.filter((b) => b.type === "text").map((b) => b.text).join("").trim();
     const sources = new Map<string, string>();
     for (const c of blocks.flatMap((b) => b.citations ?? [])) if (c.url?.startsWith("https://")) sources.set(c.url, c.title || new URL(c.url).hostname);
     return NextResponse.json({
-      text,
+      text: answered() ? text : "I could not get an answer for that just now. Please try asking another way.",
       sources: [...sources].slice(0, 4).map(([url, title]) => ({ url, title })),
       actions: blocks.filter((b) => b.type === "tool_use").map((b) => ({ name: b.name, input: b.input })),
     });
