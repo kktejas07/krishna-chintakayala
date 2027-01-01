@@ -3,7 +3,9 @@ import { CHITTI_FACTS } from "@/lib/chitti-facts";
 
 export const runtime = "nodejs";
 
-// Chitti's brain. Without ANTHROPIC_API_KEY this returns 503 and the page uses its set answers.
+// Chitti's brain. BROCODE_API_KEY sends requests through BroCode (brocode.live), otherwise
+// ANTHROPIC_API_KEY goes to Anthropic. Each key only ever goes to its own service.
+// Without either, this returns 503 and the page uses its set answers.
 const SEARCH = process.env.CHITTI_SEARCH !== "off"; // web search is billed per search
 const MODEL = process.env.CHITTI_MODEL || "claude-haiku-5-5";
 const DAILY_CAP = Number(process.env.CHITTI_DAILY_CAP || 300); // protects the bill
@@ -30,7 +32,9 @@ const TOOLS = [
 ];
 
 export async function POST(request: NextRequest) {
-  const key = process.env.ANTHROPIC_API_KEY;
+  const brocode = process.env.BROCODE_API_KEY;
+  const key = brocode || process.env.ANTHROPIC_API_KEY;
+  const api = brocode ? "https://api.brocode.live" : "https://api.anthropic.com";
   if (!key) return NextResponse.json({ error: "Not configured." }, { status: 503 });
 
   let body: { messages?: unknown };
@@ -52,7 +56,7 @@ export async function POST(request: NextRequest) {
     let blocks: Block[] = [];
     // A long web search can pause the turn; resume it, at most twice.
     for (let turn = 0; turn < 3; turn++) {
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
+      const res = await fetch(`${api}/v1/messages`, {
         method: "POST",
         headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
         body: JSON.stringify({

@@ -10,6 +10,7 @@ services:
       # Optional: Chitti's AI model (paid per use)
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       CHITTI_DAILY_CAP: ${CHITTI_DAILY_CAP:-300}
+      BROCODE_API_KEY: ${BROCODE_API_KEY:-}
       # Optional email notifications (leave unset to store messages only):
       CONTACT_TO_EMAIL: ${CONTACT_TO_EMAIL:-}
       SMTP_HOST: ${SMTP_HOST:-}
