@@ -69,13 +69,6 @@ const skills = [
 
 const projects = [
   {
-    name: "AI AXISS Inc",
-    url: "https://github.com/kktejas07/aiaxiss",
-    stack: "React · TypeScript · Tailwind · Node.js · PostgreSQL",
-    blurb:
-      "Company website with its backend API — 22 pages plus a blog, dark/light themes, Express API and a Dokploy-managed PostgreSQL database.",
-  },
-  {
     name: "Databunk",
     url: "https://github.com/kktejas07/databunk",
     stack: "Expo · Node.js · Express · Prisma · PostgreSQL",
