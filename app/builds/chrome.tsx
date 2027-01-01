@@ -21,7 +21,7 @@ export function Footer() {
       </section>
       <div className="cols">
         <p><strong>Daily Build</strong><br />By Krishna Chintakayala</p>
-        <ul><li><a href="https://www.linkedin.com/in/krishna-chintakayala">LinkedIn</a></li><li><a href="https://github.com/kktejas07">GitHub</a></li></ul>
+        <ul><li><a href="https://linkedin.com/in/krishna-chintakayala-9412181a3">LinkedIn</a></li><li><a href="https://github.com/kktejas07">GitHub</a></li></ul>
         <ul><li><Link href="/builds/stats">Statistics</Link></li><li><Link href="/builds/about">How I build</Link></li><li><a href="/builds/rss.xml">RSS feed</a></li></ul>
       </div>
     </footer>

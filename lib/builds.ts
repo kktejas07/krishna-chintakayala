@@ -45,7 +45,7 @@ export const BUILDS: Build[] = [
       ["Paused turns are resumed", "A long web search can pause a reply, so the server continues it before answering."],
       ["Cost control", "Per-visitor and daily limits keep the bill predictable, and search can be switched off."],
     ],
-    stack: [["Frontend", "Browser speech features, three.js"], ["Server", "Next.js route handler, TypeScript"], ["AI", "Claude messages API with tools"], ["Hosting", "Dokploy"]],
+    stack: [["Frontend", "Web Speech API, three.js"], ["Server", "Next.js, TypeScript"], ["AI", "Claude"], ["Hosting", "Dokploy"]],
     skills: [
       ["LLM tool calling", "The model returns a structured request instead of only text.", "Each page action is a tool with a typed input."],
       ["Speech interfaces", "Turning voice into text and text into voice.", "Visitors can talk to the page and hear it answer."],
@@ -81,7 +81,7 @@ export const BUILDS: Build[] = [
       ["Webhooks that survive outages", "Deliveries are queued with the transaction, signed with HMAC-SHA256 and retried with backoff."],
       ["An agent that only advises", "A review agent applies fixed rules to shop accounts. A person approves or rejects, and no names or account numbers are sent to the model."],
     ],
-    stack: [["Mobile and web", "Expo, React Native, Expo Router"], ["API", "FastAPI, SQLAlchemy"], ["Database", "PostgreSQL, Alembic migrations"], ["Payments", "Stripe Terminal, Razorpay"], ["Deploy", "Docker, nginx, Dokploy"]],
+    stack: [["Mobile and web", "Expo, React Native, Expo Router"], ["API", "FastAPI, SQLAlchemy"], ["Database", "PostgreSQL, Alembic"], ["Payments", "Stripe Terminal, Razorpay"], ["Deploy", "Docker, nginx, Dokploy"]],
     skills: [
       ["Idempotency", "Making a repeated request harmless.", "Every payment request carries a key that is checked before anything is created."],
       ["State machines", "A fixed list of states and the moves allowed between them.", "Eight payment states with explicit transitions."],
@@ -120,7 +120,7 @@ export const BUILDS: Build[] = [
       ["Live visitor view", "A WebSocket hub streams activity to admins, with polling as the fallback."],
       ["Deployment", "Non-root containers behind Traefik, with health checks."],
     ],
-    stack: [["Clients", "Expo, React Native, NativeWind, Zustand"], ["API", "FastAPI, APScheduler, WebSockets"], ["Data", "MongoDB, Qdrant"], ["AI", "FastEmbed (BGE), LiteLLM"], ["Deploy", "Docker, nginx, Traefik"]],
+    stack: [["Clients", "Expo, React Native, NativeWind, Zustand"], ["API", "FastAPI, APScheduler, WebSockets"], ["Data", "MongoDB, Qdrant"], ["AI", "FastEmbed, LiteLLM"], ["Deploy", "Docker, nginx, Traefik"]],
     skills: [
       ["Vector search", "Finding text by meaning instead of exact words.", "Campus content is embedded with a BGE model and stored in Qdrant."],
       ["Distributed scheduling", "Making timed jobs run once across many processes.", "A lease in the database elects one leader."],
@@ -155,7 +155,7 @@ export const BUILDS: Build[] = [
       ["Quality is measured", "Retrieval answers are evaluated with RAGAS."],
       ["Checks on every change", "CI runs backend unit tests, type checks, lint and end-to-end tests."],
     ],
-    stack: [["Clients", "React, Tailwind, Expo"], ["API", "FastAPI, MongoDB"], ["AI", "LangGraph, Ollama, Qdrant, reranker"], ["Graph", "NetworkX"], ["Testing", "Pytest, Jest, Playwright, Maestro"]],
+    stack: [["Clients", "React, Tailwind, Expo"], ["API", "FastAPI, MongoDB"], ["AI", "LangGraph, Ollama, Qdrant"], ["Graph", "NetworkX"], ["Testing", "Pytest, Jest, Playwright, Maestro"]],
     skills: [
       ["Retrieval-augmented generation", "The model answers from documents it is given.", "Answers are limited to retrieved text and cite it."],
       ["LangGraph", "Building an agent as a graph of steps with conditions.", "Grade and rewrite form a bounded loop."],
@@ -189,7 +189,7 @@ export const BUILDS: Build[] = [
       ["Model-safe vectors", "Only vectors from the same embedding model are compared, with one table per model."],
       ["Integrity checks", "Face, gaze and screen monitoring during assessments."],
     ],
-    stack: [["Frontend", "Next.js, React, TypeScript, Tailwind"], ["Backend", "FastAPI"], ["Data", "MongoDB, Postgres with pgvector, Redis"], ["AI", "Claude, Gemini, GPT, LangGraph"], ["Runtime", "Docker Compose, Piston"]],
+    stack: [["Frontend", "Next.js, React, TypeScript, Tailwind"], ["Backend", "FastAPI"], ["Data", "MongoDB, PostgreSQL, pgvector, Redis"], ["AI", "Claude, Gemini, GPT, LangGraph"], ["Runtime", "Docker Compose, Piston"]],
     skills: [
       ["Code sandboxing", "Running code so it cannot harm anything else.", "A separate container on a network with no internet."],
       ["pgvector and HNSW", "Vector search inside Postgres with a fast index.", "Filters apply during the index scan, so small tenants still get full results."],
@@ -223,7 +223,7 @@ export const BUILDS: Build[] = [
       ["Retrieval with a fallback", "Atlas vector search first, cosine similarity in Python second, with metrics on which was used."],
       ["Local-first embeddings", "A local model is used first, with a hosted one as the fallback."],
     ],
-    stack: [["Clients", "React, React Query, Expo"], ["API", "FastAPI"], ["Data", "MongoDB Atlas Vector Search"], ["AI", "Claude, open models, Ollama, LiteLLM"]],
+    stack: [["Clients", "React, React Query, Expo"], ["API", "FastAPI"], ["Data", "MongoDB, Atlas Vector Search"], ["AI", "Claude, Ollama, LiteLLM"]],
     skills: [
       ["Agent runtimes", "The loop that lets a model work in steps.", "Tool calls, self-critique and a hard step limit."],
       ["Model routing", "Using a different model for a different job.", "Cheap profiles for triage, deeper ones for reasoning."],
@@ -267,7 +267,7 @@ export const BUILDS: Build[] = [
       ["Jobs that are not lost", "A database-backed queue claims jobs atomically and retries with exponential backoff."],
       ["Per-company webhooks", "Each subscription is signed with its own secret."],
     ],
-    stack: [["Clients", "React, Tailwind, Expo"], ["API", "FastAPI, Pydantic, WebSockets"], ["Data", "MongoDB, Atlas Vector Search, Neo4j"], ["AI", "Claude, GPT, Gemini, MCP tools"], ["Operations", "Prometheus, Langfuse, PostHog"]],
+    stack: [["Clients", "React, Tailwind, Expo"], ["API", "FastAPI, Pydantic, WebSockets"], ["Data", "MongoDB, Atlas Vector Search, Neo4j"], ["AI", "Claude, GPT, Gemini, MCP"], ["Operations", "Prometheus, Langfuse, PostHog"]],
     skills: [
       ["API architecture", "Keeping a very large API organised.", "Feature modules behind one shared middleware stack."],
       ["Agent orchestration", "Deciding which agent does what, with which tools.", "A gateway classifies, routes and enforces roles."],
