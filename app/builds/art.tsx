@@ -11,7 +11,7 @@ const ICONS: [RegExp, LucideIcon][] = [
   [/cross-platform/i, Smartphone], [/retrieval/i, FileSearch], [/langgraph/i, Workflow], [/rank/i, ListOrdered],
   [/knowledge graph/i, Share2], [/sandbox/i, Box], [/tenan/i, Building2], [/network/i, Network], [/runtime/i, Cpu],
   [/routing/i, Route], [/observ/i, Activity], [/human/i, UserCheck], [/mcp/i, Plug], [/hybrid/i, Layers],
-  [/background/i, Timer], [/agent/i, Bot], [/api/i, Plug],
+  [/background/i, Timer], [/degrad/i, Activity], [/agent/i, Bot], [/api/i, Plug],
   [/client|app$|browser/i, MonitorSmartphone], [/data|knowledge|stored|model/i, Database], [/./, Server],
 ];
 export function Icon({ label, fallback = Sparkles }: { label: string; fallback?: LucideIcon }) {
@@ -21,6 +21,11 @@ export function Icon({ label, fallback = Sparkles }: { label: string; fallback?:
 
 // One line drawing per build, drawn in the current text colour.
 const ART: Record<string, React.ReactNode> = {
+  "wehive-visa-graph": <>
+    <path d="M44 150L84 84M44 150l84 6M84 84l56-26M84 84l44 72M140 58l22 62" strokeWidth="3.5" />
+    <ellipse cx="112" cy="71" rx="52" ry="30" transform="rotate(-25 112 71)" strokeDasharray="2 12" />
+    {[[44, 150, 15], [84, 84, 11], [140, 58, 11], [128, 156, 11], [162, 120, 11]].map(([x, y, r]) => <circle key={`${x}${y}`} cx={x} cy={y} r={r} fill="currentColor" />)}
+  </>,
   chitti: <>
     {[[30, 70], [52, 120], [74, 50], [96, 150], [118, 90], [140, 130], [162, 60]].map(([x, h]) => <line key={x} x1={x} x2={x} y1={100 - h / 2} y2={100 + h / 2} />)}
     <path d="M150 150l34 12-14 6-6 14z" fill="currentColor" />

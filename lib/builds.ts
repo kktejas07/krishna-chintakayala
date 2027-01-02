@@ -24,6 +24,57 @@ const site = (d: string) => ({ label: d, url: `https://${d}` });
 
 export const BUILDS: Build[] = [
   {
+    slug: "wehive-visa-graph", number: 8, name: "WeHive Visa Graph", color: "#0e7c86", color2: "#123a6b",
+    title: "A visa knowledge graph that plans multi-country trips",
+    intro: "A deep dive into one part of WeHive. Some visa questions connect several countries, and text search alone answers them badly. So the rules are also held as a graph, and the assistant reads facts from it before it answers.",
+    numbers: [["7", "kinds of entry rule"], ["29", "Schengen members, one visa"], ["5 s", "limit on a graph lookup in chat"]],
+    layers: [
+      { label: "Source of truth", nodes: ["Visa rules table", "Schengen list", "Territories", "Country names"] },
+      { label: "Graph in memory", nodes: ["Country nodes", "Rule nodes", "Labelled edges"] },
+      { label: "API", nodes: ["Trip planner", "Transit lookup", "Graph plus documents", "Admin rebuild"] },
+    ],
+    flows: [
+      { title: "Building the graph at startup", steps: [
+        ["Rules", "Each kind of entry rule becomes a node."],
+        ["Countries", "Each destination gets a node and an edge from India that carries its rule."],
+        ["Schengen", "Members are linked to one shared membership node."],
+        ["Small states and territories", "Each points to the country whose visa gets you in."],
+        ["Swap", "The finished graph replaces the old one under a lock."],
+      ] },
+      { title: "Planning a multi-stop trip", steps: [
+        ["Sort", "Each stop is no visa before travel, Schengen, or its own visa."],
+        ["Group", "All Schengen stops share one application."],
+        ["Count", "Every other country adds one application."],
+        ["Explain", "The plan comes back as groups and a plain sentence."],
+      ] },
+      { title: "Graph plus documents in chat", steps: [
+        ["Spot", "Find the countries named in the question."],
+        ["Read the graph", "Collect each country's rule and its links."],
+        ["Retrieve", "Fetch matching passages from the vector store."],
+        ["Answer", "The model gets both as context."],
+        ["Time box", "Chat waits five seconds, then carries on without the graph."],
+      ] },
+    ],
+    built: [
+      ["One table, one derived graph", "The rules live in a single table. The graph is rebuilt from it at startup, and an admin can rebuild it while the API runs."],
+      ["Only when it helps", "Chat consults the graph only when a question is about visas and names a place."],
+      ["Failure is not fatal", "If the graph cannot be built the API still starts, and graph lookups answer that they are not ready."],
+      ["Easy to inspect", "Admins can see node and edge counts and the neighbours of any country."],
+      ["Bounded requests", "A trip plan takes up to 20 countries, and graph questions are rate limited."],
+    ],
+    stack: [["API", "FastAPI, Pydantic"], ["Graph", "NetworkX"], ["Data", "MongoDB, Qdrant"]],
+    skills: [
+      ["Knowledge graphs", "Storing facts as things and the links between them.", "Countries, rules and territories are nodes joined by labelled edges."],
+      ["Retrieval-augmented generation", "The model answers from documents it is given.", "Graph facts and retrieved passages go into one prompt."],
+      ["Data modelling", "Choosing the shape data is stored in.", "A territory is an edge to its parent country, not a copy of its rule."],
+      ["Graceful degradation", "Keeping the main path working when a part fails.", "A slow or missing graph never blocks a chat reply."],
+      ["Rate limiting", "Capping how often something may be tried.", "A sliding window caps graph questions per minute."],
+    ],
+    date: "2027-01-02", topics: ["Data and search", "AI agents"],
+    code: { title: "One Schengen visa covers many stops", file: "trip_plan.py", text: "NO_VISA_FIRST = {\"visa_free\", \"on_arrival\", \"evisa_or_on_arrival\"}\n\ndef plan(stops: list[str]) -> dict:\n    free, schengen, own = [], [], []\n    for c in stops:\n        if RULES.get(c) in NO_VISA_FIRST:\n            free.append(c)\n        elif c in SCHENGEN or c in REACHED_VIA_SCHENGEN:\n            schengen.append(c)\n        else:\n            own.append(c)\n\n    groups = [{\"visa\": c, \"covers\": [c]} for c in own]\n    if schengen:  # one application covers them all\n        groups.insert(0, {\"visa\": \"Schengen\", \"covers\": schengen})\n    return {\"applications\": len(groups),\n            \"groups\": groups, \"no_visa\": free}" },
+    link: site("wehive.co.in"),
+  },
+  {
     slug: "chitti", number: 7, name: "Chitti", color: "#ff5e1c", color2: "#d6124a",
     title: "A voice agent that operates a web page",
     intro: "Chitti listens or reads, decides what the visitor wants, and then acts on the page itself. The model never touches the page directly: it asks for a named tool, and the browser carries it out.",
